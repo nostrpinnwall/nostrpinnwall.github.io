@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Example: Pinwall on a club website</title>
+    <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 17px/1.55 system-ui, sans-serif; color: #17303b; background: #fff; }
+      header { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 16px max(20px, 5vw); color: #fff; background: #0f4c64; }
+      header b { margin-right: auto; font-size: 21px; }
+      header span { opacity: 0.85; }
+      main { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
+      h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.1; }
+      pinwall-board { margin: 26px 0; }
+      .note { font-size: 14px; color: #50707d; }
+    </style>
+  </head>
+  <body>
+    <header><b>Sample Hill Paragliding Club</b><span>Home</span><span>Flying today</span><span>Sites</span><span>Contact</span></header>
+    <main>
+      <h1>Flying today</h1>
+      <p>Who is up there, who is driving, what is the wind doing? Put it on our board. Visitors are welcome.</p>
+
+      <!-- This is the whole embed. demo="1" shows sample notes; leave it out on your own page. -->
+      <script src="../embed.js" async></script>
+      <pinwall-board
+        board="paragliding-club"
+        layout="list"
+        theme="plain"
+        accent="#0f4c64"
+        names="1"
+        height="auto"
+        lang="en"
+        demo="1"
+      ></pinwall-board>
+
+      <p class="note">A sample page by Pinwall. The club and the people are made up.</p>
+    </main>
+  </body>
+</html>

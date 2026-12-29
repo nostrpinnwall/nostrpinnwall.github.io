@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Example: Pinwall on a neighbourhood blog</title>
+    <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 17px/1.55 system-ui, sans-serif; color: #2b2118; background: #fffaf0; }
+      main { max-width: 1180px; margin: 0 auto; padding: 34px 20px 60px; }
+      h1 { margin: 0 0 10px; font-size: 38px; line-height: 1.1; }
+      p { max-width: 62ch; }
+      pinwall-board { margin: 24px 0; border-radius: 18px; overflow: hidden; }
+      .note { font-size: 14px; color: #75624f; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>News from the neighbourhood</h1>
+      <p>Our local blog now has a noticeboard. Whatever you pin here shows up in the Pinwall app too.</p>
+
+      <!-- height="auto": the board grows with its notes. -->
+      <script src="../embed.js" async></script>
+      <pinwall-board board="harrogate" height="auto" lang="en" demo="1"></pinwall-board>
+
+      <p class="note">A sample page by Pinwall. All notes are made up.</p>
+    </main>
+  </body>
+</html>

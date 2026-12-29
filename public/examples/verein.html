@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beispiel: Pinwall auf einer Vereinsseite</title>
+    <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 17px/1.55 system-ui, sans-serif; color: #17303b; background: #fff; }
+      header { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; padding: 16px max(20px, 5vw); color: #fff; background: #0f4c64; }
+      header b { margin-right: auto; font-size: 21px; }
+      header span { opacity: 0.85; }
+      main { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
+      h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.1; }
+      pinwall-board { margin: 26px 0; }
+      .note { font-size: 14px; color: #50707d; }
+    </style>
+  </head>
+  <body>
+    <header><b>Gleitschirmverein Musterberg</b><span>Start</span><span>Heute fliegen</span><span>Fluggebiet</span><span>Kontakt</span></header>
+    <main>
+      <h1>Heute fliegen</h1>
+      <p>Wer ist oben, wer fährt hoch, wie steht der Wind? Schreib es an unsere Pinnwand. Gäste sind willkommen.</p>
+
+      <!-- Das ist die ganze Einbettung. demo="1" zeigt Beispielzettel, auf deiner Seite lässt du es weg. -->
+      <script src="../embed.js" async></script>
+      <pinwall-board
+        board="gleitschirmverein"
+        layout="list"
+        theme="plain"
+        accent="#0f4c64"
+        names="1"
+        height="auto"
+        lang="de"
+        demo="1"
+      ></pinwall-board>
+
+      <p class="note">Beispielseite von Pinwall. Verein und Personen sind erfunden.</p>
+    </main>
+  </body>
+</html>

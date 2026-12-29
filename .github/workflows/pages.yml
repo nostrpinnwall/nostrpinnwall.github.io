@@ -1,0 +1,54 @@
+name: Publish to GitHub Pages
+# Only runs when somebody presses "Run workflow", so nothing goes online by accident.
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  # Two separate jobs: the one that builds may only read, and the one that may
+  # publish runs no third-party packages.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      # The settings of this one site live in the repository secret SITE_CONFIG
+      # (Settings > Secrets and variables > Actions), not in the code. A secret, because
+      # a variable would show name and address in the public log of every run.
+      # Forks and templates do not inherit it and start out as a demo.
+      - name: Use the settings of this site
+        env:
+          SITE_CONFIG: ${{ secrets.SITE_CONFIG }}
+        run: |
+          if [ -z "$SITE_CONFIG" ]; then echo "No SITE_CONFIG: this copy goes online as a demo."; exit 0; fi
+          printf '%s\n' "$SITE_CONFIG" > dist/config.js
+          # Quietly: an error message would quote the settings in the public log.
+          node --check dist/config.js 2>/dev/null || { echo "SITE_CONFIG is not valid JavaScript."; exit 1; }
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

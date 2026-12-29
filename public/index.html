@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="bright" class="modern">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pinwall</title>
+    <meta name="description" content="The open noticeboard for your place: no account, no ads. Die offene Pinnwand für deinen Ort: ohne Konto, ohne Werbung." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https: wss: ws://localhost:* ws://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types pinwall" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fdf8ea" />
+    <meta property="og:title" content="Pinwall" />
+    <meta property="og:description" content="The open noticeboard for your place. Die offene Pinnwand für deinen Ort." />
+    <meta property="og:image" content="icons/share.png" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="wait">
+        <p>Pinwall is starting. If nothing happens, your browser is too old: please update it.</p>
+        <p lang="de">Pinwall startet gleich. Passiert nichts, ist dein Browser zu alt: Bitte aktualisiere ihn.</p>
+      </div>
+    </div>
+    <noscript>
+      <p class="no-script">Pinwall needs JavaScript: your key and your notes are handled in your own browser.</p>
+      <p class="no-script" lang="de">Pinwall braucht JavaScript: Dein Schlüssel und deine Zettel werden direkt in deinem Browser verarbeitet.</p>
+    </noscript>
+    <script src="config.js"></script>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

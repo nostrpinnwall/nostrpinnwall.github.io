@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pinwall">
+<rect width="512" height="512" rx="112" fill="#ffd23f"/>
+<g transform="translate(256 256) scale(1) translate(-256 -256)">
+<path d="M220 262L292 262L257 452Z" fill="#fff" stroke="#15171c" stroke-width="18" stroke-linejoin="round"/>
+<circle cx="256" cy="196" r="116" fill="#15171c"/>
+<ellipse cx="214" cy="146" rx="32" ry="19" fill="#fff" transform="rotate(-32 214 146)"/></g></svg>

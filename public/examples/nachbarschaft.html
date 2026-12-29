@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beispiel: Pinwall auf einer Stadtteilseite</title>
+    <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 17px/1.55 system-ui, sans-serif; color: #2b2118; background: #fffaf0; }
+      main { max-width: 1180px; margin: 0 auto; padding: 34px 20px 60px; }
+      h1 { margin: 0 0 10px; font-size: 38px; line-height: 1.1; }
+      p { max-width: 62ch; }
+      pinwall-board { margin: 24px 0; border-radius: 18px; overflow: hidden; }
+      .note { font-size: 14px; color: #75624f; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Neues aus der Nachbarschaft</h1>
+      <p>Unser Stadtteilblog hat jetzt eine Pinnwand. Alles, was du hier anpinnst, erscheint auch in der Pinwall-App.</p>
+
+      <!-- height="auto": Die Pinnwand wächst mit ihren Zetteln. -->
+      <script src="../embed.js" async></script>
+      <pinwall-board board="erbach-he" height="auto" lang="de" demo="1"></pinwall-board>
+
+      <p class="note">Beispielseite von Pinwall. Alle Zettel sind erfunden.</p>
+    </main>
+  </body>
+</html>

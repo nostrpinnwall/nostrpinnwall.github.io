@@ -1,0 +1,22 @@
+name: Bug report / Fehler melden
+description: Something does not work. Etwas funktioniert nicht.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please never post secret keys (nsec) or wallet links here. Security problems belong under "Report a vulnerability".
+        Bitte hier nie geheime Schlüssel (nsec) oder Wallet-Zugänge posten. Sicherheitslücken gehören unter „Report a vulnerability“.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / So lässt es sich nachstellen
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device / Browser und Gerät
