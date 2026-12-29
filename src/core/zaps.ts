@@ -35,9 +35,12 @@ export const supportPercent = (): number => (config.supportPubkey ? (settings().
 /** Zap split for a new note or reply by `author`. */
 export function ownSplit(author: string): ZapTarget[] {
   const relay = net().relays()[0] ?? ''
-  const given = config.supportPubkey && config.supportPubkey !== author ? supportPercent() : 0
+  const house = config.supportPubkey
+  // Other apps pay the address in the profile, so a split without one would fail there.
+  const payable = !!house && house !== author && (!config.supportAddress || !!profile(house)?.lud16)
+  const given = payable ? supportPercent() : 0
   const own = { pubkey: author, relay, weight: 100 - given }
-  return given > 0 ? [own, { pubkey: config.supportPubkey!, relay, weight: given }] : [own]
+  return given > 0 ? [own, { pubkey: house!, relay, weight: given }] : [own]
 }
 
 /**
@@ -90,11 +93,11 @@ export function buildZapRequest(
   return { kind: 9734, created_at: now(), tags, content: comment.slice(0, 280) }
 }
 
-async function makeBill(s: Signer, share: Share, note: Event | null, comment: string): Promise<Bill> {
+async function makeBill(s: Signer, share: Share, note: Event | null, comment: string, address = ''): Promise<Bill> {
   // The address may have changed since the profile was cached.
-  const p = await freshProfile(share.pubkey, share.relay)
-  if (!p?.lud16) throw new ZapError('no-address')
-  const info = await payInfo(p.lud16)
+  const lud16 = address || (await freshProfile(share.pubkey, share.relay))?.lud16
+  if (!lud16) throw new ZapError('no-address')
+  const info = await payInfo(lud16)
   if (!info) throw new ZapError('unreachable')
   const msat = share.sats * 1000
   if (msat < info.minMsat) throw new ZapError('too-small', Math.ceil(info.minMsat / 1000))
@@ -130,7 +133,7 @@ export async function prepareZap(
   let mainSats = main.sats
   for (const share of rest) {
     try {
-      side.push(await makeBill(s, share, note, ''))
+      side.push(await makeBill(s, share, note, '', share.pubkey === config.supportPubkey ? config.supportAddress : ''))
     } catch {
       mainSats += share.sats
     }

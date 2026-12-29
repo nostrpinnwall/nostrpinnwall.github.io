@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { isLightningAddress } from '../../src/core/config'
 import { fakeInvoice } from '../../src/core/demo'
 import { decodeLnurl, encodeLnurl, invoiceMsat, parsePayInfo, payInfo, payUrl, useLnurl } from '../../src/core/lnurl'
-import { isLightningAddress } from '../../src/core/profiles'
 import { world } from './helpers'
 
 test('Invoices: amounts as in BOLT 11', () => {

@@ -1,7 +1,8 @@
+import { isLightningAddress } from '../core/config'
 import { t } from '../core/i18n'
 import type { Signer } from '../core/identity'
 import { payInfo } from '../core/lnurl'
-import { isLightningAddress, type ProfilePatch, saveProfile } from '../core/profiles'
+import { type ProfilePatch, saveProfile } from '../core/profiles'
 import { ask, copy, fill, h } from './dom'
 import { explain } from './errors'
 

@@ -24,6 +24,8 @@ test('Keys and input', () => {
   assert.ok(isRelayUrl('wss://nos.lol') && !isRelayUrl('ws://nos.lol') && !isRelayUrl('https://nos.lol'))
   assert.equal(safeHttpUrl('javascript:alert(1)'), '')
   assert.equal(readConfig({ supportNpub: 'unsinn' }).supportPubkey, null)
+  assert.equal(readConfig({ supportAddress: ' Name@Wallet.example ' }).supportAddress, 'name@wallet.example')
+  assert.equal(readConfig({ supportAddress: 'javascript:alert(1)' }).supportAddress, '')
   assert.ok(readConfig({}).relays.length >= 3)
   const nwc = `nostr+walletconnect://${pk(s)}?relay=wss%3A%2F%2Frelay.getalby.com&secret=${'1'.repeat(64)}`
   assert.deepEqual(parseNwc(nwc), { wallet: pk(s), relays: ['wss://relay.getalby.com'], secret: '1'.repeat(64) })

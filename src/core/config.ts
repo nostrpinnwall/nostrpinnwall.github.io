@@ -5,6 +5,8 @@ export const THEMES = [...LOOKS, 'plain', 'plain-dark', 'purple', 'light'] as co
 
 export interface Config {
   supportPubkey: string | null
+  /** Lightning address for donations. Empty = the one in the profile of supportPubkey. */
+  supportAddress: string
   /** Percentages offered for donations. */
   supportChoices: number[]
   demoOnly: boolean
@@ -54,6 +56,9 @@ const WALLET_HOSTS = [
 ]
 
 const FALLBACK_RELAYS = ['wss://offchain.pub', 'wss://nos.lol', 'wss://relay.primal.net']
+
+export const isLightningAddress = (v: unknown): v is string =>
+  typeof v === 'string' && /^[a-z0-9._+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{2,5})?$/i.test(v)
 
 export function clampPercent(value: unknown, max: number): number {
   const n = Number(value)
@@ -106,12 +111,16 @@ export function readConfig(raw: Record<string, unknown> = {}): Config {
   const support = typeof raw.supportNpub === 'string' ? raw.supportNpub.trim() : ''
   const supportPubkey = support ? npubToHex(support) : null
   if (support && !supportPubkey) console.warn('Pinwall: supportNpub in config.js is not a valid npub.')
+  const address = typeof raw.supportAddress === 'string' ? raw.supportAddress.trim().toLowerCase() : ''
+  if (address && !isLightningAddress(address))
+    console.warn('Pinwall: supportAddress in config.js is not a valid Lightning address.')
   const relays = Array.isArray(raw.relays) ? raw.relays.filter(isRelayUrl) : []
   const keys = (list: unknown) =>
     Array.isArray(list) ? list.map((m) => npubToHex(String(m))).filter((m): m is string => !!m) : []
   const moderators = keys(raw.moderators)
   return {
     supportPubkey,
+    supportAddress: isLightningAddress(address) ? address : '',
     supportChoices: (Array.isArray(raw.supportChoices) ? raw.supportChoices : [5, 10, 20])
       .map((n) => clampPercent(n, 20))
       .filter((n) => n > 0)

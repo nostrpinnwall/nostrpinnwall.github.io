@@ -84,6 +84,7 @@ export async function startDemo(): Promise<void> {
   const relay = new MemoryNet()
   useNet(relay)
   config.supportPubkey = getPublicKey(HOUSE)
+  config.supportAddress = ''
   config.supportChoices = [5, 10, 20]
   config.moderators = []
   // The limits from config.js would hide the sample boards and people.

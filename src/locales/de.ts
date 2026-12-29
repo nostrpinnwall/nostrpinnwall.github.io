@@ -277,6 +277,12 @@ export const de = {
   connect: 'Verbinden',
   walletFramed: 'Aus Sicherheitsgründen verbindest du Wallets nur in der vollen App.',
   supportTitle: 'Freiwillig spenden',
+  donate: 'Spenden',
+  donateOnce: 'Einmal spenden',
+  donateShare: 'Bei jedem Zap etwas abgeben',
+  donateScan: 'Scanne den Code mit deiner Lightning-App. Den Betrag wählst du dort selbst.',
+  donateTouch: 'Tippe auf „Im Wallet öffnen“. Den Betrag wählst du dort selbst.',
+  donateCopy: 'Code kopieren',
   supportText:
     'Pinwall ist ein Hobbyprojekt und kostet nichts. Wenn du magst, geht ein Teil der Zaps, die du gibst oder bekommst, als Spende an die Person, die es entwickelt. Du bekommst dafür nichts zurück, auch keine Spendenquittung. Ohne Spende funktioniert alles genauso.',
   supportNo: 'Nein, danke',

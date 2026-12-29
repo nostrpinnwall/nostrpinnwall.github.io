@@ -1,9 +1,8 @@
 import { bech32 } from '@scure/base'
 import type { Event } from 'nostr-tools'
-import { isPublicHost, safeHttpUrl } from './config'
+import { isLightningAddress, isPublicHost, safeHttpUrl } from './config'
 import { getJson } from './http'
 import { isHex64 } from './keys'
-import { isLightningAddress } from './profiles'
 
 export interface PayInfo {
   callback: string

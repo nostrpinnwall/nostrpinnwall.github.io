@@ -103,6 +103,9 @@ export function visibleArea(): Promise<{ top: number; height: number } | null> {
 /** Parent for overlays. An open dialog covers everything outside of it. */
 export const topLayer = (): Element => [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body
 
+/** A phone cannot scan its own screen. */
+export const onPhone = (): boolean => matchMedia('(pointer: coarse)').matches
+
 export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined

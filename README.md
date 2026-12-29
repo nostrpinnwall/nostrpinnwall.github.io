@@ -59,6 +59,7 @@ A copy is a demo until you decide otherwise.
    | `members` | Optional: only these people are shown. The strongest protection against spam |
    | `autoHidePercent` | Reports hide a note without a moderator, see [Moderation](#moderation) |
    | `hideContacts`, `loadImages`, `maxAgeDays`, `minPow` | Further limits, explained in the file |
+   | `supportAddress`, `supportNpub` | Optional donations: a page with a QR code, and a share of every zap |
 
 3. Under **Settings › Pages** choose **GitHub Actions**, then start the workflow **Publish to GitHub Pages** under **Actions**. Any other web host works too: run `npm run build` and upload `dist/`.
 
@@ -151,7 +152,7 @@ TypeScript without a framework. The runtime dependencies are `nostr-tools`, `qrc
 | Command | What it does |
 | --- | --- |
 | `npm test` | Types and unit tests |
-| `npm run test:e2e` | 37 end-to-end tests with a local relay and simulated wallets |
+| `npm run test:e2e` | 38 end-to-end tests with a local relay and simulated wallets |
 | `npm run test:edge` | Offline use, lost relays, full storage, old browsers, slow networks |
 | `npm run test:attacks` | 47 attacks by a hostile relay, wallet server and website |
 | `npm run lint` | Formatting and linter |

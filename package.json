@@ -1,6 +1,6 @@
 {
   "name": "pinwall",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "The open noticeboard for your place, built on Nostr. Notes, answers and thank-yous in sats, embeddable anywhere.",
   "keywords": [

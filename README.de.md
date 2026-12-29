@@ -59,6 +59,7 @@ Jede Kopie ist eine Vorführung, bis du es änderst.
    | `members` | Freiwillig: Nur diese Leute werden angezeigt. Der stärkste Schutz vor Spam |
    | `autoHidePercent` | Meldungen blenden Zettel von selbst aus, siehe [Moderation](#moderation) |
    | `hideContacts`, `loadImages`, `maxAgeDays`, `minPow` | Weitere Regeln, die von allein greifen |
+   | `supportAddress`, `supportNpub` | Freiwillige Spenden: eine Seite mit QR-Code und ein Anteil an jedem Zap |
 
 3. Unter **Settings › Pages** „GitHub Actions“ wählen, dann unter **Actions** den Ablauf „Publish to GitHub Pages“ starten. Jeder andere Webspace geht auch: `npm run build` und den Ordner `dist/` hochladen.
 

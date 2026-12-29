@@ -14,6 +14,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { bech32 } from '@scure/base'
 import { finalizeEvent, generateSecretKey, getPublicKey, nip04, nip19, nip44, nip57 } from 'nostr-tools'
 import { chromium } from 'playwright-core'
 import { startRelay } from '../scripts/dev-relay.mjs'
@@ -1156,6 +1157,39 @@ test('Demo money goes down with every thank-you and runs out', async () => {
   await p.getByText('Dein Spielgeld reicht dafür nicht').waitFor()
   assert.match(await money.innerText(), /48\.000/)
   await p.context().close()
+})
+test('Donation page: a QR code for the address in config.js, and a share of every zap', async () => {
+  const withAddress = (r) =>
+    r.fulfill({
+      contentType: 'text/javascript',
+      body: appConfig.replace('{', '{"supportAddress":"donate@wallet.example",'),
+    })
+  const p = await person('Donor', { url: 'about:blank' })
+  await p.route('**/config.js', withAddress)
+  await p.goto(`http://localhost:${APP}/?lang=de`)
+  await p.locator('.foot').getByRole('link', { name: 'Spenden' }).click()
+  await p.getByRole('heading', { name: 'Einmal spenden' }).waitFor()
+  const href = await p.locator('.donate .qr-link').getAttribute('href')
+  const { prefix, words } = bech32.decode(href.replace('lightning:', ''), 2000)
+  assert.equal(prefix, 'lnurl')
+  assert.equal(Buffer.from(bech32.fromWords(words)).toString(), 'https://wallet.example/.well-known/lnurlp/donate')
+  assert.equal(await p.locator('.donate .qr').count(), 1)
+  assert.equal(
+    await p.locator('.chip[aria-pressed=true]').textContent(),
+    'Keine Spende',
+    'nothing is chosen in advance',
+  )
+  await p.locator('.chip', { hasText: '10 %' }).click()
+  await p.reload()
+  assert.match(await p.locator('.chip[aria-pressed=true]').textContent(), /^10/)
+  await shot(p, 'spenden')
+  await p.goto(`http://localhost:${APP}/?lang=de&embed=1&board=verden`)
+  await p.locator('.foot').getByRole('link', { name: 'Hinweise' }).waitFor()
+  assert.equal(await p.locator('.foot').getByRole('link', { name: 'Spenden' }).count(), 0, 'not on other websites')
+  await p.context().close()
+  const without = await person('No address')
+  assert.equal(await without.locator('.foot').getByRole('link', { name: 'Spenden' }).count(), 0)
+  await without.context().close()
 })
 test('Demo only: nobody can publish anything', async () => {
   const p = await person('Vorführung', { url: 'about:blank' })

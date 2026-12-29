@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- A donation page with a QR code, set by `supportAddress` in `config.js`
+- The optional share of every zap goes to that address, even without a Nostr profile
+
 ## 1.0.0
 
 First public version.

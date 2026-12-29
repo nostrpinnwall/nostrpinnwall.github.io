@@ -1,5 +1,5 @@
 import type { Event, EventTemplate } from 'nostr-tools'
-import { config, isPublicRelay } from './config'
+import { config, isLightningAddress, isPublicRelay } from './config'
 import { getLang } from './i18n'
 import { isFreshKey, type Signer } from './identity'
 import { aliasFor, hexToNpub } from './keys'
@@ -25,9 +25,6 @@ export function onProfile(fn: (pubkey: string) => void): () => void {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
-
-export const isLightningAddress = (v: unknown): v is string =>
-  typeof v === 'string' && /^[a-z0-9._+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{2,5})?$/i.test(v)
 
 export function parseProfile(e: Event): Profile | null {
   if (e.kind !== 0) return null

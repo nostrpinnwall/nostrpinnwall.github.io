@@ -167,6 +167,36 @@ test('Zap: two invoices, right amounts, right recipients', async () => {
   }
 })
 
+test('Donations go to the address in config.js, whatever a profile says', async () => {
+  const w = await world()
+  config.supportPubkey = pk(w.house)
+  config.supportAddress = 'donate@demo.invalid'
+  const asked: string[] = []
+  useLnurl({
+    info: async (address) => {
+      asked.push(address)
+      return w.info
+    },
+    invoice: async (_info, msat) => `lnbc${msat / 100}n1qqqqqqqq`,
+  })
+  const targets = zapTargets(w.note)
+  const bills = await prepareZap(w.payer, 1000, targets, pk(w.author), w.note, '')
+  assert.deepEqual(
+    bills.map((b) => b.share.sats),
+    [950, 50],
+  )
+  assert.deepEqual(asked.sort(), ['author@demo.invalid', 'donate@demo.invalid'])
+
+  // Other apps would look for an address in a profile that does not exist.
+  updateSettings({ supportPercent: 5 })
+  config.supportPubkey = 'd'.repeat(64)
+  assert.equal(ownSplit(pk(w.author)).length, 1)
+  config.supportAddress = ''
+  assert.equal(ownSplit(pk(w.author)).length, 2)
+  updateSettings({ supportPercent: null })
+  config.supportPubkey = null
+})
+
 test('Zap: a server that asks for more is stopped', async () => {
   const w = await world()
   useLnurl({ info: async () => w.info, invoice: async (_i, msat) => fakeInvoice(msat * 10) })

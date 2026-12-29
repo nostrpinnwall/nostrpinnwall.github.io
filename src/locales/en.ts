@@ -273,6 +273,12 @@ export const en: Record<TextKey, string> = {
   connect: 'Connect',
   walletFramed: 'For your safety, wallets are connected only in the full app.',
   supportTitle: 'Donate if you like',
+  donate: 'Donate',
+  donateOnce: 'Donate once',
+  donateShare: 'Give a share of every zap',
+  donateScan: 'Scan the code with your Lightning app. You choose the amount there.',
+  donateTouch: 'Tap “Open in wallet”. You choose the amount there.',
+  donateCopy: 'Copy code',
   supportText:
     'Pinwall is a hobby project and costs nothing. If you like, a part of the zaps you give or receive goes to the person who develops it, as a donation. You get nothing in return and no tax receipt. Everything works the same without it.',
   supportNo: 'No, thanks',

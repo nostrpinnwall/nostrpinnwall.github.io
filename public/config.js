@@ -63,9 +63,13 @@ window.PINWALL_CONFIG = {
   // Exchange rate for amounts in money. Empty: sats only.
   priceUrl: 'https://mempool.space/api/v1/prices',
 
-  // Public Nostr key (npub1…) of whoever receives donations. Its Nostr profile
-  // needs a Lightning address. Empty: no donations. Nobody donates by default:
-  // Pinwall asks once and remembers the answer.
+  // Lightning address (name@wallet.example) of whoever receives donations. Shown
+  // as a QR code on a page of its own. Empty: no such page.
+  supportAddress: '',
+
+  // Public Nostr key (npub1…) of the same person, for a share of every zap. Paid to
+  // supportAddress, or to the address in the Nostr profile if that is empty. Nobody
+  // gives by default: Pinwall asks once and remembers the answer.
   supportNpub: '',
   supportChoices: [5, 10, 20], // percent of each zap, at most 20
 }

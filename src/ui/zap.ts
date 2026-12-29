@@ -13,7 +13,7 @@ import { connectedWallet, WalletError } from '../core/wallet'
 import { type Bill, payableTargets, planShares, prepareZap, ZapError } from '../core/zaps'
 import { field, qr } from './bits'
 import { ctx } from './context'
-import { ask, copy, dialog, fill, h, icon } from './dom'
+import { ask, copy, dialog, fill, h, icon, onPhone } from './dom'
 import { explain } from './errors'
 import { rain } from './motion'
 
@@ -33,8 +33,7 @@ export function openZap(note: Event, suggested: number | null): void {
   d.el.classList.add('zap')
   const targets = payableTargets(zapTargets(note), note.pubkey)
   const wallet = connectedWallet()
-  // A phone cannot scan its own screen.
-  const touch = matchMedia('(pointer: coarse)').matches
+  const touch = onPhone()
 
   const amount = h('input', {
     type: 'number',

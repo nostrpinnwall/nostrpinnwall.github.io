@@ -9,6 +9,7 @@ import { boardPage, nearPage } from './board'
 import { cssVar, ctx, dress, fullUrl, go, isModern, setLights, wear, wordmarkOf } from './context'
 import { detailPage } from './detail'
 import { fill, h } from './dom'
+import { donatePage } from './donate'
 import { embedPage } from './embed'
 import { guidePage } from './guide'
 import { homePage, surprise } from './home'
@@ -51,6 +52,7 @@ function route(): Page | Promise<Page> {
   if (name === 'inbox') return arg ? chatPage(arg) : postPage()
   if (name === 'settings') return settingsPage()
   if (name === 'start') return guidePage(arg, more)
+  if (name === 'donate' && config.supportAddress) return donatePage()
   if (name === 'legal') return legalPage()
   if (name === 'privacy') return privacyPage()
   if (name === 'embed' && slugify(arg)) return embedPage(slugify(arg))
@@ -182,6 +184,7 @@ function footer(): HTMLElement {
         ? h('a', { href: fullUrl(home()), target: '_blank', rel: 'noopener' }, 'Pinwall')
         : null,
       h('a', { href: '#/start' }, t('guideTitle')),
+      config.supportAddress && !ctx.embed ? h('a', { href: '#/donate' }, t('donate')) : null,
       h('a', { href: '#/legal' }, t('legalTitle')),
       ownPrivacy ? h('a', { href: '#/privacy' }, t('privacy')) : null,
       links.map(([href, label]) => h('a', { href, target: '_blank', rel: 'noopener' }, label)),
