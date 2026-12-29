@@ -33,7 +33,7 @@
     "places": "node scripts/make-places.mjs"
   },
   "dependencies": {
-    "@scure/base": "2.0.0",
+    "@scure/base": "2.5.1",
     "nostr-tools": "2.26.1",
     "qrcode-generator": "2.0.4"
   },
