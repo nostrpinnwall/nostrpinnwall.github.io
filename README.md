@@ -152,7 +152,7 @@ TypeScript without a framework. The runtime dependencies are `nostr-tools`, `qrc
 | Command | What it does |
 | --- | --- |
 | `npm test` | Types and unit tests |
-| `npm run test:e2e` | 38 end-to-end tests with a local relay and simulated wallets |
+| `npm run test:e2e` | 39 end-to-end tests with a local relay and simulated wallets |
 | `npm run test:edge` | Offline use, lost relays, full storage, old browsers, slow networks |
 | `npm run test:attacks` | 47 attacks by a hostile relay, wallet server and website |
 | `npm run lint` | Formatting and linter |

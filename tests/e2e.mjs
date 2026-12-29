@@ -1191,6 +1191,35 @@ test('Donation page: a QR code for the address in config.js, and a share of ever
   assert.equal(await without.locator('.foot').getByRole('link', { name: 'Spenden' }).count(), 0)
   await without.context().close()
 })
+test('A picture loads on request and stays when an answer arrives', async () => {
+  const p = await person('Photographer')
+  const picture = `https://pictures.example/bike.png`
+  let loaded = 0
+  await p.context().route(picture, (r) => {
+    loaded++
+    return r.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"/>',
+    })
+  })
+  await p.goto(`http://localhost:${APP}/?lang=de#/b/fulda`)
+  await p.fill('.blank textarea', `Fahrrad abzugeben ${picture}`)
+  await p.getByRole('button', { name: 'Anpinnen' }).click()
+  const card = p.locator('.wall article', { hasText: 'Fahrrad abzugeben' })
+  await card.waitFor()
+  assert.equal(await card.locator('.text button, .text img').count(), 0, 'only a link on the board')
+  await card.getByText('Antwort').click()
+  const button = p.getByRole('button', { name: 'Bild laden von pictures.example' })
+  await button.waitFor()
+  assert.equal(loaded, 0, 'nothing is loaded without a tap')
+  await button.click()
+  await p.locator('.note.big .photo').waitFor()
+  await p.fill('#reply', 'Ist es noch da?')
+  await p.getByRole('button', { name: 'Senden' }).click()
+  await p.locator('.answer', { hasText: 'Ist es noch da?' }).waitFor()
+  assert.equal(await p.locator('.note.big .photo').count(), 1, 'the picture is still there')
+  await p.context().close()
+})
 test('Demo only: nobody can publish anything', async () => {
   const p = await person('Vorführung', { url: 'about:blank' })
   await p.route('**/config.js', (r) =>

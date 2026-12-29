@@ -13,6 +13,12 @@ export const avatar = (pubkey: string): HTMLElement =>
 const LINK = /(https?:\/\/[^\s<>"']+|nostr:n(?:pub|profile|event|ote|addr)1[02-9ac-hj-np-z]+)/g
 const IMAGE = /\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$/i
 
+/** Images the reader has asked for. They stay visible when a note is drawn again. */
+const opened = new Set<string>()
+
+const photo = (url: string): HTMLElement =>
+  h('img', { src: url, alt: '', class: 'photo', referrerpolicy: 'no-referrer', loading: 'lazy' })
+
 /** Turns links into nodes. Images load on request only, because they reveal the reader's IP. */
 export function richText(text: string, images = false): (Node | string)[] {
   const out: (Node | string)[] = []
@@ -36,14 +42,14 @@ export function richText(text: string, images = false): (Node | string)[] {
         {
           type: 'button',
           class: 'btn quiet small',
-          onclick: () =>
-            holder.replaceWith(
-              h('img', { src: url, alt: '', class: 'photo', referrerpolicy: 'no-referrer', loading: 'lazy' }),
-            ),
+          onclick: () => {
+            opened.add(url)
+            holder.replaceWith(photo(url))
+          },
         },
         t('showImage', { host: hostname }),
       )
-      out.push(holder)
+      out.push(opened.has(url) ? photo(url) : holder)
     } else {
       const path = pathname.length > 1 ? (pathname.length > 18 ? `${pathname.slice(0, 16)}…` : pathname) : ''
       out.push(h('a', { href: url, target: '_blank', rel: 'noopener noreferrer nofollow ugc' }, hostname + path))

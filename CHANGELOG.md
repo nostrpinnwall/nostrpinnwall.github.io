@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- A loaded picture no longer disappears when an answer arrives
+
 ## 1.1.0
 
 - A donation page with a QR code, set by `supportAddress` in `config.js`
