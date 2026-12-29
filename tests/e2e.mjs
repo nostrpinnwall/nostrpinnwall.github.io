@@ -246,6 +246,17 @@ const until = async (what, check, ms = 8000) => {
   }
   throw new Error(`timed out: ${what}`)
 }
+/** Waits until an element has kept its height for half a second. */
+const settled = async (locator) => {
+  let height = 0
+  let since = Date.now()
+  await until('height settles', async () => {
+    const now = await locator.evaluate((x) => x.offsetHeight)
+    if (now !== height) since = Date.now()
+    height = now
+    return Date.now() - since > 500
+  })
+}
 const profile = async (page, name, address) => {
   await page.goto(`http://localhost:${APP}/?lang=de#/settings`)
   if (await page.getByRole('button', { name: 'Neuen Schlüssel erzeugen' }).isVisible())
@@ -645,6 +656,8 @@ test('Embedded on another page: required name, notices, moderation, height', asy
   const f = p.frameLocator('pinwall-board iframe')
   await f.getByRole('heading', { name: 'Testverein' }).waitFor()
   await f.locator('.blank textarea').fill('Stehe am Landeplatz')
+  // The form unfolds and the frame grows with it. A click in between can miss the button.
+  await settled(p.locator('pinwall-board iframe'))
   await f.getByRole('button', { name: 'Anpinnen' }).click()
   await f.getByText('Auf dieser Pinnwand gehört ein Name dazu.').waitFor()
   await f.getByPlaceholder('Name', { exact: true }).fill('Toni')
