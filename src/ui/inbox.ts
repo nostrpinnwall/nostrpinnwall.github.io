@@ -1,7 +1,7 @@
 import type { Event } from 'nostr-tools'
 import { APP_TAG } from '../core/boards'
 import { Inbox, mailbox, sendMessage } from '../core/dm'
-import { mayWrite } from '../core/feed'
+import { isWelcome } from '../core/feed'
 import { ago, dateTime, t } from '../core/i18n'
 import { onIdentity, signer } from '../core/identity'
 import { hexToNpub, isHex64, npubToHex } from '../core/keys'
@@ -86,7 +86,7 @@ class Mail {
 
   private async sortIn(e: Event, me: string, attempt: number): Promise<void> {
     if (e.kind === 1 && isReply(e)) {
-      if (!mayWrite(e.pubkey)) return
+      if (!isWelcome(e)) return
       const root = await this.pinFor(rootOf(e))
       if (!root) return this.later(e, me, attempt)
       if (this.owner !== me) return

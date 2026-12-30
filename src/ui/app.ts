@@ -2,6 +2,7 @@ import { isOpenBoard, loadPlaces, slugify } from '../core/boards'
 import { config } from '../core/config'
 import { decodeGeohash } from '../core/geo'
 import { getLang, t } from '../core/i18n'
+import { removeExpiredPhotos } from '../core/photos'
 import { settings, updateSettings } from '../core/store'
 import { balance } from './balance'
 import { iconButton, noteId } from './bits'
@@ -113,6 +114,7 @@ export function startApp(root: HTMLElement): void {
 
   document.addEventListener('pinwall:jackpot', (e) => jackpot((e as CustomEvent<number>).detail))
   startMail()
+  void removeExpiredPhotos()
   void loadPlaces()
   void show()
   welcome()

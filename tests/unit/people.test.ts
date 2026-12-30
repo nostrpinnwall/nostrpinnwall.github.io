@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { finalizeEvent, getEventHash, nip19 } from 'nostr-tools'
 import { clampPercent, isRelayUrl, readConfig, safeHttpUrl } from '../../src/core/config'
+import { MemoryNet } from '../../src/core/demo'
 import { sendMessage, unwrap, wrap } from '../../src/core/dm'
 import { LocalSigner } from '../../src/core/identity'
 import { aliasFor, npubToHex, parseSecretKey } from '../../src/core/keys'
 import { useNet } from '../../src/core/net'
 import { now } from '../../src/core/pins'
-import { parseProfile, saveProfile } from '../../src/core/profiles'
+import { freshAddress, parseProfile, saveProfile } from '../../src/core/profiles'
 import { parseNwc } from '../../src/core/wallet'
 import { key, Postbook, pk } from './helpers'
 
@@ -85,4 +86,21 @@ test('A profile from another app that we cannot find is not replaced unasked', a
   assert.equal(net.sent.length, 0)
   await saveProfile(s, { name: 'Nadine' }, 'anew')
   assert.equal(JSON.parse(net.sent[0]!.event.content).name, 'Nadine')
+})
+
+test('Profiles: many lookups at once travel as one request', async () => {
+  const relay = new MemoryNet()
+  let requests = 0
+  const query = relay.query.bind(relay)
+  relay.query = (...args) => {
+    requests++
+    return query(...args)
+  }
+  useNet(relay)
+  const people = Array.from({ length: 160 }, () => key())
+  for (const s of people)
+    relay.add(finalizeEvent({ kind: 0, created_at: 1, tags: [], content: '{"lud16":"a@demo.invalid"}' }, s))
+  const found = await Promise.all(people.map((s) => freshAddress(pk(s), '', true)))
+  assert.ok(found.every((x) => x === 'a@demo.invalid'))
+  assert.equal(requests, 2, 'at most 150 people per request')
 })

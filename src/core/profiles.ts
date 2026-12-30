@@ -17,8 +17,6 @@ export interface Profile {
 
 const known = new Map<string, Profile>()
 const asked = new Set<string>()
-let queue = new Set<string>()
-let timer: ReturnType<typeof setTimeout> | undefined
 const listeners = new Set<(pubkey: string) => void>()
 
 export function onProfile(fn: (pubkey: string) => void): () => void {
@@ -63,27 +61,38 @@ function learn(e: Event): void {
   listeners.forEach((l) => l(e.pubkey))
 }
 
-/** Returns the cached profile and loads missing ones in a batch. */
+let batch: { authors: Set<string>; done: Promise<boolean> } | null = null
+
+/**
+ * Collects lookups for a moment, because relays limit the number of open
+ * requests. Resolves to false if no relay has answered.
+ */
+function lookUp(pubkey: string): Promise<boolean> {
+  if (!batch) {
+    const authors = new Set<string>()
+    const run = async () => {
+      await new Promise((r) => setTimeout(r, 120))
+      batch = null
+      const all = [...authors]
+      const parts = Array.from({ length: Math.ceil(all.length / 150) }, (_, n) => all.slice(n * 150, (n + 1) * 150))
+      const answers = await Promise.all(parts.map((part) => net().query([{ kinds: [0], authors: part }], 4000)))
+      for (const { events } of answers) events.forEach(learn)
+      return answers.every((a) => a.answered)
+    }
+    batch = { authors, done: run() }
+  }
+  batch.authors.add(pubkey)
+  return batch.done
+}
+
+/** Returns the cached profile and loads missing ones in the background. */
 export function profile(pubkey: string): Profile | undefined {
   if (!asked.has(pubkey)) {
     asked.add(pubkey)
-    queue.add(pubkey)
-    if (!timer)
-      timer = setTimeout(() => {
-        const authors = [...queue]
-        queue = new Set()
-        timer = undefined
-        for (let i = 0; i < authors.length; i += 150) {
-          const chunk = authors.slice(i, i + 150)
-          void net()
-            .query([{ kinds: [0], authors: chunk }], 4000)
-            .then(({ events, answered }) => {
-              events.forEach(learn)
-              // Probably offline, so allow another attempt.
-              if (!answered) chunk.forEach((a) => known.has(a) || asked.delete(a))
-            })
-        }
-      }, 120)
+    void lookUp(pubkey).then((answered) => {
+      // Probably offline, so allow another attempt.
+      if (!answered && !known.has(pubkey)) asked.delete(pubkey)
+    })
   }
   return known.get(pubkey)
 }
@@ -98,11 +107,24 @@ export async function freshProfile(pubkey: string, relayHint = '', calm = false)
   if ((calm || known.get(pubkey)?.lud16) && Date.now() - (checked.get(pubkey) ?? 0) < 60000) return known.get(pubkey)
   checked.set(pubkey, Date.now())
   asked.add(pubkey)
-  const relays = isPublicRelay(relayHint) ? [...net().relays(), relayHint] : undefined
-  const { events } = await net().query([{ kinds: [0], authors: [pubkey] }], 4000, relays)
-  events.forEach(learn)
+  if (isPublicRelay(relayHint)) {
+    const { events } = await net().query([{ kinds: [0], authors: [pubkey] }], 4000, [...net().relays(), relayHint])
+    events.forEach(learn)
+  } else {
+    await lookUp(pubkey)
+  }
   return known.get(pubkey)
 }
+
+/** The operator's address is fixed in config.js, so no profile can redirect donations. */
+const fixedAddress = (pubkey: string): string => (pubkey === config.supportPubkey ? config.supportAddress : '')
+
+/** Lightning address of a person, as far as it is known. */
+export const addressOf = (pubkey: string): string => fixedAddress(pubkey) || (profile(pubkey)?.lud16 ?? '')
+
+/** The latest Lightning address. See freshProfile for the parameters. */
+export const freshAddress = async (pubkey: string, relayHint = '', calm = false): Promise<string> =>
+  fixedAddress(pubkey) || ((await freshProfile(pubkey, relayHint, calm))?.lud16 ?? '')
 
 /**
  * Names are not unique on Nostr. If two look alike, part of the key is added.

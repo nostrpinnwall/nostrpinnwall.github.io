@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Photos: chosen or taken on the phone, made smaller, freed of their location and stored at a Blossom server set by `photoServer`
+- Photos are deleted there when their note is taken down or has expired
+- The board marks notes that have a photo
+- Profile lookups are bundled, so relays no longer refuse them on busy boards and zaps are not missing
+- The inbox only lists answers that the board shows as well
+- The operator can be zapped without a Nostr profile and is not asked to donate to themselves
+
 ## 1.1.1
 
 - A loaded picture no longer disappears when an answer arrives

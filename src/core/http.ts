@@ -7,9 +7,12 @@ function timeout(ms: number): AbortSignal {
   return c.signal
 }
 
+export const request = (url: string, init: RequestInit = {}, ms = 10000): Promise<Response> =>
+  fetch(url, { signal: timeout(ms), credentials: 'omit', referrerPolicy: 'no-referrer', ...init })
+
 /** Fetches a small JSON object from an untrusted server. */
-export async function getJson(url: string): Promise<Record<string, unknown>> {
-  const r = await fetch(url, { signal: timeout(10000), credentials: 'omit', referrerPolicy: 'no-referrer' })
+export async function getJson(url: string, init?: RequestInit, ms?: number): Promise<Record<string, unknown>> {
+  const r = await request(url, init, ms)
   // Read in chunks, because the server may never stop sending.
   const reader = r.body?.getReader()
   if (!reader) throw new Error('bad-answer')

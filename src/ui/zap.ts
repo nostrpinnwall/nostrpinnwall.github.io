@@ -7,10 +7,10 @@ import { hexToNpub } from '../core/keys'
 import { net } from '../core/net'
 import { zapTargets } from '../core/pins'
 import { fiatPerBtc, fiatToSats, satsToFiat } from '../core/price'
-import { displayName, freshProfile } from '../core/profiles'
+import { displayName, freshAddress } from '../core/profiles'
 import { settings, updateSettings } from '../core/store'
 import { connectedWallet, WalletError } from '../core/wallet'
-import { type Bill, payableTargets, planShares, prepareZap, ZapError } from '../core/zaps'
+import { type Bill, donatesReceived, payableTargets, planShares, prepareZap, ZapError } from '../core/zaps'
 import { field, qr } from './bits'
 import { ctx } from './context'
 import { ask, copy, dialog, fill, h, icon, onPhone } from './dom'
@@ -145,8 +145,8 @@ export function openZap(note: Event, suggested: number | null): void {
     form,
   )
   // Check for an address before the user picks an amount.
-  void freshProfile(planShares(100, targets, note.pubkey)[0]!.pubkey).then((p) => {
-    if (!alive || p?.lud16 || busy || !net().status().connected) return
+  void freshAddress(planShares(100, targets, note.pubkey)[0]!.pubkey).then((lud16) => {
+    if (!alive || lud16 || busy || !net().status().connected) return
     fill(
       d.body,
       h('p', null, t('err_noaddress', { name })),
@@ -319,7 +319,7 @@ export function openZap(note: Event, suggested: number | null): void {
   function wish(): HTMLElement | null {
     if (
       !config.supportPubkey ||
-      config.supportPubkey === note.pubkey ||
+      [note.pubkey, signer()?.pubkey].includes(config.supportPubkey) ||
       settings().supportAsked ||
       settings().supportPercent !== null
     )
@@ -332,7 +332,7 @@ export function openZap(note: Event, suggested: number | null): void {
     }
     fill(
       box,
-      h('p', null, t('wish')),
+      h('p', null, t('wish', { zaps: t(donatesReceived() ? 'zapsBoth' : 'zapsGiven') })),
       h(
         'div',
         { class: 'row' },

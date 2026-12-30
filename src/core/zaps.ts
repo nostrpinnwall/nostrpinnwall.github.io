@@ -4,7 +4,7 @@ import { type Signer, signer } from './identity'
 import { accountOf, invoiceMsat, isDemoWallet, knowsAddress, payInfo, requestInvoice } from './lnurl'
 import { net } from './net'
 import { guardPublic, now, publicText, type ZapTarget } from './pins'
-import { freshProfile, profile } from './profiles'
+import { addressOf, freshAddress, profile } from './profiles'
 import { settings } from './store'
 import { clean } from './text'
 
@@ -32,13 +32,18 @@ export function planShares(total: number, targets: ZapTarget[], thanked: string)
 /** Zero until the user has explicitly agreed to donate. */
 export const supportPercent = (): number => (config.supportPubkey ? (settings().supportPercent ?? 0) : 0)
 
+/**
+ * Whether donations also cover zaps that somebody receives. Other apps pay the
+ * address in the profile, so a split without one would fail there.
+ */
+export const donatesReceived = (): boolean =>
+  !!config.supportPubkey && (!config.supportAddress || !!profile(config.supportPubkey)?.lud16)
+
 /** Zap split for a new note or reply by `author`. */
 export function ownSplit(author: string): ZapTarget[] {
   const relay = net().relays()[0] ?? ''
   const house = config.supportPubkey
-  // Other apps pay the address in the profile, so a split without one would fail there.
-  const payable = !!house && house !== author && (!config.supportAddress || !!profile(house)?.lud16)
-  const given = payable ? supportPercent() : 0
+  const given = house !== author && donatesReceived() ? supportPercent() : 0
   const own = { pubkey: author, relay, weight: 100 - given }
   return given > 0 ? [own, { pubkey: house!, relay, weight: given }] : [own]
 }
@@ -48,8 +53,9 @@ export function ownSplit(author: string): ZapTarget[] {
  * adds it. Without an answer the split stays as the author set it.
  */
 export function payableTargets(targets: ZapTarget[], thanked: string): ZapTarget[] {
-  const choice = settings().supportPercent
   const house = config.supportPubkey
+  // Nobody donates to themselves.
+  const choice = signer()?.pubkey === house ? 0 : settings().supportPercent
   if (!house || thanked === house || choice === null) return targets
   const others = targets.filter((t) => t.pubkey !== house)
   if (choice === 0) return others.length ? others : targets
@@ -93,9 +99,9 @@ export function buildZapRequest(
   return { kind: 9734, created_at: now(), tags, content: comment.slice(0, 280) }
 }
 
-async function makeBill(s: Signer, share: Share, note: Event | null, comment: string, address = ''): Promise<Bill> {
+async function makeBill(s: Signer, share: Share, note: Event | null, comment: string): Promise<Bill> {
   // The address may have changed since the profile was cached.
-  const lud16 = address || (await freshProfile(share.pubkey, share.relay))?.lud16
+  const lud16 = await freshAddress(share.pubkey, share.relay)
   if (!lud16) throw new ZapError('no-address')
   const info = await payInfo(lud16)
   if (!info) throw new ZapError('unreachable')
@@ -133,7 +139,7 @@ export async function prepareZap(
   let mainSats = main.sats
   for (const share of rest) {
     try {
-      side.push(await makeBill(s, share, note, '', share.pubkey === config.supportPubkey ? config.supportAddress : ''))
+      side.push(await makeBill(s, share, note, ''))
     } catch {
       mainSats += share.sats
     }
@@ -192,7 +198,7 @@ export function parseReceipt(e: Event): Zap | null {
  */
 export async function mayCheck(zap: Zap): Promise<boolean> {
   if (isDemoWallet() || zap.to === signer()?.pubkey) return true
-  const lud16 = (profile(zap.to) ?? (await freshProfile(zap.to, '', true)))?.lud16
+  const lud16 = addressOf(zap.to) || (await freshAddress(zap.to, '', true))
   return !lud16 || knowsAddress(lud16) || config.walletHosts.includes(lud16.split('@')[1] ?? '')
 }
 
@@ -204,11 +210,11 @@ export async function isGenuine(zap: Zap): Promise<boolean> {
   // All accounts at a provider share its key. If the request names another account,
   // the sender has paid themselves.
   const meant = accountOf(zap.lnurl)
-  const matches = async (lud16 = '') =>
+  const matches = async (lud16: string) =>
     !!lud16 && (!meant || meant === lud16.split('@')[0]) && (await payInfo(lud16))?.nostrPubkey === zap.provider
-  const before = profile(zap.to)?.lud16
+  const before = addressOf(zap.to)
   if (await matches(before)) return true
   // The address may be new or changed since we last looked.
-  const latest = (await freshProfile(zap.to, '', true))?.lud16
+  const latest = await freshAddress(zap.to, '', true)
   return latest !== before && matches(latest)
 }

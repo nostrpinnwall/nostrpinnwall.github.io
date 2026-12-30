@@ -3,10 +3,11 @@ import { config } from '../core/config'
 import { announceRelays } from '../core/dm'
 import { mayWrite } from '../core/feed'
 import { getLang, t } from '../core/i18n'
-import { ensureSigner, isFreshKey, signer } from '../core/identity'
+import { ensureSigner, isFreshKey, SignError, signer } from '../core/identity'
 import { aliasFor } from '../core/keys'
 import { net } from '../core/net'
-import { buildPin, CATEGORIES, type Category, MAX_TEXT, mine, now } from '../core/pins'
+import { rememberPhoto } from '../core/photos'
+import { buildPin, CATEGORIES, type Category, expiryOf, MAX_TEXT, mine, now } from '../core/pins'
 import { freshProfile, profile } from '../core/profiles'
 import { guardSecret, holdsContact } from '../core/text'
 import { ownSplit } from '../core/zaps'
@@ -15,11 +16,14 @@ import { ctx } from './context'
 import { fill, h, icon, toast } from './dom'
 import { explain } from './errors'
 import { writeProfile } from './person'
+import { canUpload, photoPicker } from './photo'
 
 export interface ComposerTarget {
   board: string | null
   geohash: string | null
 }
+
+class PhotoError extends Error {}
 
 const DAY = 86400
 let uid = 0
@@ -102,6 +106,8 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
     t('more'),
   )
 
+  const photo = canUpload() ? photoPicker((message) => fail(message)) : null
+
   const chips = h(
     'div',
     { class: 'chips', role: 'group', 'aria-label': t('filterLabel') },
@@ -144,8 +150,9 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
     chips,
     ride,
     text,
+    photo?.preview,
     extra,
-    h('div', { class: 'sign' }, name, more, send),
+    h('div', { class: 'sign' }, name, photo?.button, more, send),
     error,
     h('p', { class: 'hint' }, t('publicHint')),
   )
@@ -203,6 +210,9 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
       const leaves = at.value ? Math.floor(new Date(at.value).getTime() / 1000) : 0
       const days = Number(ttl.value)
       const sats = Math.floor(Number(price.value))
+      const picture = await photo?.upload(s).catch((e: unknown) => {
+        throw e instanceof SignError ? e : new PhotoError('photo upload failed', { cause: e })
+      })
       const event = await s.sign(
         await mine(
           buildPin({
@@ -214,6 +224,7 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
             ride: isRide ? { from: from.value.trim(), to: to.value.trim(), at: leaves > 0 ? leaves : null } : null,
             // Rides expire six hours after departure.
             ttl: isRide && leaves > now() ? leaves - now() + 6 * 3600 : days ? days * DAY : null,
+            photo: picture,
             split: ownSplit(s.pubkey),
           }),
           s.pubkey,
@@ -226,8 +237,10 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
       }
       const result = await net().publish(event)
       if (!result.ok) return fail(t('publishFailed'))
+      if (picture && expiryOf(event)) rememberPhoto(picture, s.pubkey, expiryOf(event))
       void announceRelays(s)
       for (const el of [text, from, to, at, price]) el.value = ''
+      photo?.clear()
       toast(t('pinned'))
       form.classList.add('idle')
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -235,7 +248,7 @@ export function composer(target: ComposerTarget, done: (e: Event) => void): HTML
       document.dispatchEvent(new CustomEvent('pinwall:pinned'))
     } catch (e) {
       console.warn('Pinwall:', e)
-      fail(explain(e, t('publishFailed')))
+      fail(explain(e, t(e instanceof PhotoError ? 'photoFailed' : 'publishFailed')))
     } finally {
       busy = false
       send.disabled = false

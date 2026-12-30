@@ -58,6 +58,7 @@ Jede Kopie ist eine Vorführung, bis du es änderst.
    | `moderators` | Öffentliche Schlüssel, deren Meldung einen Zettel für alle ausblendet |
    | `members` | Freiwillig: Nur diese Leute werden angezeigt. Der stärkste Schutz vor Spam |
    | `autoHidePercent` | Meldungen blenden Zettel von selbst aus, siehe [Moderation](#moderation) |
+   | `photoServer`, `photoTerms` | Erlaubt Fotos an Zetteln. Sie liegen bei einem [Blossom](https://github.com/hzrd149/blossom)-Server deiner Wahl |
    | `hideContacts`, `loadImages`, `maxAgeDays`, `minPow` | Weitere Regeln, die von allein greifen |
    | `supportAddress`, `supportNpub` | Freiwillige Spenden: eine Seite mit QR-Code und ein Anteil an jedem Zap |
 

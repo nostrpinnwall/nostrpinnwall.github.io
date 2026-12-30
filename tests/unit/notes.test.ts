@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { finalizeEvent } from 'nostr-tools'
-import { Feed } from '../../src/core/feed'
-import { buildPin, buildReply, now, parsePin, zapTargets } from '../../src/core/pins'
+import { config } from '../../src/core/config'
+import { Feed, isWelcome } from '../../src/core/feed'
+import { buildPin, buildReply, mine, now, parsePin, workOf, zapTargets } from '../../src/core/pins'
 import { holdsContact, maskContacts } from '../../src/core/text'
 import { key, pk, wait, world } from './helpers'
 
@@ -165,4 +166,20 @@ test('Contact data is found in notes, ordinary numbers are not', () => {
   ]
   for (const x of harmless) assert.ok(!holdsContact(x), x)
   assert.equal(maskContacts('Ruf 0711 123456 an'), 'Ruf ••• an')
+})
+
+test('Board and inbox apply the same rules to answers', async () => {
+  const author = key()
+  const base = { kind: 1, created_at: now(), tags: [], content: 'Hallo' }
+  const plain = finalizeEvent(base, author)
+  config.minPow = 8
+  assert.equal(isWelcome(plain), workOf(plain) >= 8)
+  assert.equal(isWelcome(finalizeEvent(await mine(base, pk(author), 8), author)), true)
+  config.minPow = 0
+  assert.equal(isWelcome(plain), true)
+  assert.equal(isWelcome(finalizeEvent({ ...base, tags: [['content-warning', '']] }, author)), false)
+  assert.equal(isWelcome(finalizeEvent({ ...base, tags: [['expiration', '1700000000']] }, author)), false)
+  config.maxAgeDays = 30
+  assert.equal(isWelcome(finalizeEvent({ ...base, created_at: now() - 31 * 86400 }, author)), false)
+  config.maxAgeDays = 0
 })

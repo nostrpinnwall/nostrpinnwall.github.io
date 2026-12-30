@@ -6,6 +6,7 @@ import { ago, dateTime, fmt, t } from '../core/i18n'
 import { ensureSigner, signer } from '../core/identity'
 import { hexToNpub } from '../core/keys'
 import { net } from '../core/net'
+import { removePhotosOf } from '../core/photos'
 import {
   buildApproval,
   buildRemoval,
@@ -175,9 +176,11 @@ export function detailPage(id: string): Page {
   async function takeDown(e: Event): Promise<void> {
     if (!(await ask(t('takeDownAsk'), t('takeDown'), t('cancel')))) return
     try {
-      const gone = await (await ensureSigner()).sign(buildRemoval(e.id))
+      const s = await ensureSigner()
+      const gone = await s.sign(buildRemoval(e.id))
       if (!(await net().publish(gone)).ok) throw new Error('publish-failed')
       feed.addAround(gone)
+      removePhotosOf(s, e)
       hide(e.id)
       if (e.id === id) go(back)
     } catch {

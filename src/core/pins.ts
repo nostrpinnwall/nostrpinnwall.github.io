@@ -5,6 +5,7 @@ import { geohashLadder } from './geo'
 import { dateTime } from './i18n'
 import { isHex64 } from './keys'
 import { APPROVED, LABEL_SPACE } from './moderation'
+import type { Photo } from './photos'
 import { ContactError, clean, guardSecret, holdsContact, maskContacts } from './text'
 
 export const CATEGORIES = ['offer', 'seek', 'ride', 'misc'] as const
@@ -45,6 +46,7 @@ export interface PinDraft {
   ride?: Ride | null
   /** Seconds from now. null: no expiry. */
   ttl?: number | null
+  photo?: Photo | null
   split: ZapTarget[]
 }
 
@@ -77,6 +79,22 @@ const isCategory = (v: unknown): v is Category => CATEGORIES.includes(v as Categ
 export const splitTags = (split: ZapTarget[]): string[][] =>
   split.length > 1 ? split.map((s) => ['zap', s.pubkey, s.relay, String(s.weight)]) : []
 
+/** Address, hash and size of a photo (NIP-92). */
+export const photoTag = (photo: Photo): string[] => [
+  'imeta',
+  `url ${photo.url}`,
+  'm image/jpeg',
+  `x ${photo.sha256}`,
+  `dim ${photo.width}x${photo.height}`,
+]
+
+/** Hashes of the photos that were uploaded with a note. */
+export const photosOf = (e: Event): string[] =>
+  e.tags
+    .filter((t) => t[0] === 'imeta')
+    .map((t) => t.find((x) => x.startsWith('x '))?.slice(2))
+    .filter(isHex64)
+
 export const rideLine = (ride: Ride): string => `${ride.from} → ${ride.to}${ride.at ? `, ${dateTime(ride.at)}` : ''}`
 
 export function buildPin(draft: PinDraft): EventTemplate {
@@ -91,19 +109,27 @@ export function buildPin(draft: PinDraft): EventTemplate {
   if (ride) tags.push(['ride', ride.from, ride.to, ride.at ? String(ride.at) : ''])
   if (draft.price && draft.price > 0) tags.push(['price', String(Math.round(draft.price)), 'SAT'])
   if (draft.ttl) tags.push(['expiration', String(created_at + draft.ttl)])
+  if (draft.photo) tags.push(photoTag(draft.photo))
   tags.push(...splitTags(draft.split), ['client', 'Pinwall'])
   // Readable text first, so the note makes sense in other Nostr apps too.
-  const parts = [ride ? rideLine(ride) : '', text, `#${draft.board ? boardTag(draft.board) : APP_TAG}`]
+  const parts = [
+    ride ? rideLine(ride) : '',
+    text,
+    draft.photo?.url ?? '',
+    `#${draft.board ? boardTag(draft.board) : APP_TAG}`,
+  ]
   return { kind: 1, created_at, tags, content: parts.filter(Boolean).join('\n\n') }
 }
 
 /** True for answers to another note (NIP-10), which never hang on the wall. */
 export const isReply = (e: Event): boolean => e.tags.some((t) => t[0] === 'e' && t[3] !== 'mention')
 
-export const isExpired = (e: Event, at = now()): boolean => {
+/** When an event expires (NIP-40), or 0. */
+export const expiryOf = (e: Event): number => {
   const until = Number(tag(e, 'expiration')?.[1])
-  return Number.isFinite(until) && until > 0 && until <= at
+  return Number.isFinite(until) && until > 0 ? until : 0
 }
+export const isExpired = (e: Event, at = now()): boolean => expiryOf(e) > 0 && expiryOf(e) <= at
 
 /** The note an answer belongs to (NIP-10, with and without markers). */
 export function rootOf(e: Event): string | null {
@@ -147,7 +173,7 @@ export function parsePin(e: Event, at = now()): Pin | null {
   const price = p?.[2]?.toUpperCase() === 'SAT' ? Math.round(Number(p[1])) : NaN
   const c = tag(e, 'category')?.[1]
   const g = e.tags.filter((t) => t[0] === 'g' && /^[0-9bcdefghjkmnp-z]{3,12}$/.test(t[1] ?? '')).map((t) => t[1]!)
-  const until = Number(tag(e, 'expiration')?.[1])
+  const until = expiryOf(e)
   return {
     id: e.id,
     pubkey: e.pubkey,
@@ -158,7 +184,7 @@ export function parsePin(e: Event, at = now()): Pin | null {
     geohash: g.sort((a, b) => b.length - a.length)[0] ?? null,
     price: Number.isFinite(price) && price > 0 && price <= 1e9 ? price : null,
     ride,
-    expires: Number.isFinite(until) && until > 0 && until < 1e11 ? until : null,
+    expires: until > 0 && until < 1e11 ? until : null,
     event: e,
   }
 }

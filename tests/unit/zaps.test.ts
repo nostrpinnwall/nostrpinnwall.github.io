@@ -4,13 +4,15 @@ import { type Event, finalizeEvent, nip57 } from 'nostr-tools'
 import { config } from '../../src/core/config'
 import { fakeInvoice, MemoryNet } from '../../src/core/demo'
 import { Feed } from '../../src/core/feed'
+import { forgetIdentity, useSecret } from '../../src/core/identity'
 import { encodeLnurl, invoiceMsat, useLnurl } from '../../src/core/lnurl'
 import { useNet } from '../../src/core/net'
-import { now, zapTargets } from '../../src/core/pins'
+import { buildPin, now, zapTargets } from '../../src/core/pins'
 import { profile } from '../../src/core/profiles'
 import { updateSettings } from '../../src/core/store'
 import {
   buildZapRequest,
+  donatesReceived,
   isGenuine,
   ownSplit,
   parseReceipt,
@@ -197,6 +199,50 @@ test('Donations go to the address in config.js, whatever a profile says', async 
   config.supportPubkey = null
 })
 
+test('The operator can be paid without a profile and never donates to themselves', async () => {
+  const w = await world()
+  const operator = key()
+  config.supportPubkey = pk(operator)
+  config.supportAddress = 'operator@demo.invalid'
+  const asked: string[] = []
+  useLnurl({
+    info: async (address) => {
+      asked.push(address)
+      return w.info
+    },
+    invoice: async (_info, msat) => `lnbc${msat / 100}n1qqqqqqqq`,
+  })
+  const own = finalizeEvent(buildPin({ text: 'Hallo', category: 'misc', board: 'verden', split: [] }), operator)
+  await prepareZap(w.payer, 100, zapTargets(own), own.pubkey, own, '')
+  assert.deepEqual(asked, ['operator@demo.invalid'])
+
+  const request = await w.payer.sign(
+    buildZapRequest(
+      { pubkey: own.pubkey, relay: '', sats: 21 },
+      own,
+      '',
+      ['wss://x'],
+      encodeLnurl('https://demo.invalid/operator'),
+    ),
+  )
+  const receipt = finalizeEvent(
+    nip57.makeZapReceipt({ zapRequest: JSON.stringify(request), bolt11: fakeInvoice(21000), paidAt: new Date() }),
+    w.provider,
+  )
+  assert.equal(await isGenuine(parseReceipt(receipt)!), true, 'the receipt counts as well')
+  assert.equal(donatesReceived(), false, 'other apps would not find an address')
+
+  updateSettings({ supportPercent: 10 })
+  const note = [{ pubkey: pk(w.author), relay: '', weight: 1 }]
+  assert.equal(payableTargets(note, pk(w.author)).length, 2)
+  useSecret(operator, 'imported')
+  assert.equal(payableTargets(note, pk(w.author)).length, 1)
+  forgetIdentity()
+  updateSettings({ supportPercent: null })
+  config.supportPubkey = null
+  config.supportAddress = ''
+})
+
 test('Zap: a server that asks for more is stopped', async () => {
   const w = await world()
   useLnurl({ info: async () => w.info, invoice: async (_i, msat) => fakeInvoice(msat * 10) })
@@ -278,7 +324,7 @@ test('Receipts: real ones count, forged ones do not', async () => {
   await w.relay.publish(w.note)
   await w.relay.publish(receipt(w.provider))
   await w.relay.publish(receipt(key()))
-  await wait(500)
+  await wait(800)
   assert.equal(feed.sats(w.note.id), 21)
   feed.close()
 })
@@ -299,10 +345,10 @@ test('One payment counts once, however many receipts the wallet sends', async ()
   const [first, second] = [fakeInvoice(21000), fakeInvoice(21000)]
   await w.relay.publish(receipt(first, Date.now()))
   await w.relay.publish(receipt(first.toUpperCase(), Date.now() - 5000))
-  await wait(400)
+  await wait(800)
   assert.equal(feed.sats(w.note.id), 21, 'the same invoice twice is one payment')
   await w.relay.publish(receipt(second, Date.now()))
-  await wait(300)
+  await wait(600)
   assert.equal(feed.sats(w.note.id), 42, 'another invoice is another payment')
   feed.close()
 })

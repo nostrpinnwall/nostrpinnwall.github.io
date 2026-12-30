@@ -1193,7 +1193,7 @@ test('Donation page: a QR code for the address in config.js, and a share of ever
 })
 test('A picture loads on request and stays when an answer arrives', async () => {
   const p = await person('Photographer')
-  const picture = `https://pictures.example/bike.png`
+  const picture = `https://${nip19.npubEncode(getPublicKey(generateSecretKey()))}.pictures.example/bike.png`
   let loaded = 0
   await p.context().route(picture, (r) => {
     loaded++
@@ -1218,6 +1218,104 @@ test('A picture loads on request and stays when an answer arrives', async () => 
   await p.getByRole('button', { name: 'Senden' }).click()
   await p.locator('.answer', { hasText: 'Ist es noch da?' }).waitFor()
   assert.equal(await p.locator('.note.big .photo').count(), 1, 'the picture is still there')
+  await p.context().close()
+})
+test('Uploading a photo: smaller, without its location, and gone with the note', async () => {
+  const p = await person('Uploader', { url: 'about:blank' })
+  await p.route('**/config.js', (r) =>
+    r.fulfill({
+      contentType: 'text/javascript',
+      body: appConfig.replace(
+        '{',
+        '{"photoServer":"https://blossom.photos.example/","photoTerms":"https://photos.example/tos",',
+      ),
+    }),
+  )
+  const calls = []
+  let broken = true
+  await p.context().route('https://blossom.photos.example/**', (r) => {
+    const q = r.request()
+    const body = q.postDataBuffer()
+    const permit = JSON.parse(Buffer.from(q.headers().authorization.replace('Nostr ', ''), 'base64url'))
+    calls.push({ method: q.method(), path: new URL(q.url()).pathname, body, permit })
+    const headers = { 'access-control-allow-origin': '*' }
+    if (q.method() !== 'PUT') return r.fulfill({ status: 200, headers })
+    if (broken) return r.fulfill({ status: 500, headers, body: 'out of order' })
+    const sha256 = createHash('sha256').update(body).digest('hex')
+    return r.fulfill({ status: 201, headers, json: { url: `https://img.photos.example/${sha256}.jpg`, sha256 } })
+  })
+  await p
+    .context()
+    .route('https://img.photos.example/**', (r) =>
+      r.fulfill({ contentType: 'image/jpeg', body: calls.findLast((c) => c.method === 'PUT').body }),
+    )
+  await p.goto(`http://localhost:${APP}/?lang=de#/b/marburg`)
+  const camera = await p.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 2400, height: 1200 })
+    canvas.getContext('2d').fillRect(0, 0, 900, 900)
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg'))
+    return [...new Uint8Array(await blob.arrayBuffer())]
+  })
+  // An EXIF segment right after the start of the file, where cameras put the location.
+  const secret = Buffer.from('Exif\0\0GPS 49.1190 N 8.5980 E')
+  const exif = Buffer.concat([Buffer.from([0xff, 0xe1, 0, secret.length + 2]), secret])
+  const buffer = Buffer.concat([Buffer.from(camera.slice(0, 2)), exif, Buffer.from(camera.slice(2))])
+  const file = p.locator('.blank input[type=file]')
+  await p.fill('.blank textarea', 'Schrank abzugeben')
+
+  await file.setInputFiles({ name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') })
+  await p.getByText('Dieses Bild kann dein Browser nicht lesen').waitFor()
+  await file.setInputFiles({ name: 'cupboard.jpg', mimeType: 'image/jpeg', buffer })
+  await p.locator('.photo-preview canvas').waitFor()
+  await p.getByText('Das Foto wird öffentlich und liegt bei photos.example').waitFor()
+  assert.equal(calls.length, 0, 'choosing a photo sends nothing')
+
+  await p.getByRole('button', { name: 'Anpinnen' }).click()
+  await p.getByText('Das Foto ließ sich nicht hochladen').waitFor()
+  assert.equal(await p.inputValue('.blank textarea'), 'Schrank abzugeben', 'nothing gets lost')
+  assert.ok(!events(1).some((e) => e.content.includes('Schrank abzugeben')))
+  broken = false
+  await p.getByRole('button', { name: 'Anpinnen' }).click()
+  const card = p.locator('.wall article', { hasText: 'Schrank abzugeben' })
+  await card.locator('.photo-tag').waitFor()
+  assert.equal(await p.locator('.photo-preview').isVisible(), false)
+
+  const { body, permit } = calls.at(-1)
+  assert.ok(buffer.includes('GPS 49.1190') && !body.includes('GPS') && !body.includes('Exif'), 'the location is gone')
+  const note = events(1).find((e) => e.content.includes('Schrank abzugeben'))
+  const sha256 = createHash('sha256').update(body).digest('hex')
+  assert.deepEqual(
+    note.tags.find((x) => x[0] === 'imeta'),
+    ['imeta', `url https://img.photos.example/${sha256}.jpg`, 'm image/jpeg', `x ${sha256}`, 'dim 1600x800'],
+  )
+  assert.deepEqual([permit.kind, permit.pubkey], [24242, note.pubkey])
+  assert.ok(
+    permit.tags.some((x) => x[0] === 'x' && x[1] === sha256),
+    'the permission covers this photo only',
+  )
+
+  // No server deletes a photo when its note expires, so the next visit does.
+  await p.evaluate(() => {
+    const [entry] = JSON.parse(localStorage.getItem('pinwall:photos'))
+    if (entry.until * 1000 < Date.now() + 86400000) throw new Error('expires too early')
+    localStorage.setItem('pinwall:photos', JSON.stringify([{ ...entry, until: 1 }]))
+  })
+  await p.reload()
+  await until('expired photo deleted', () => calls.at(-1).method === 'DELETE' && calls.at(-1).path === `/${sha256}`)
+  await until('list is empty', async () => (await p.evaluate(() => localStorage.getItem('pinwall:photos'))) === '[]')
+  calls.pop()
+
+  await card.getByText('Antwort').click()
+  await p.locator('.note.big .photo-tag, .note.big .text button').first().waitFor()
+  await p.getByRole('button', { name: 'Abhängen' }).click()
+  await p.locator('dialog').getByRole('button', { name: 'Abhängen' }).click()
+  await until('photo deleted', () => calls.at(-1).method === 'DELETE')
+  assert.equal(calls.at(-1).path, `/${sha256}`)
+  await p.goto(`http://localhost:${APP}/?lang=de&demo=1#/b/erbach-he`)
+  await p.locator('.wall article').first().waitFor()
+  assert.equal(await p.locator('.photo-button').count(), 0, 'no uploads from the demo')
+  // The refused upload is reported twice, by the browser and by the app.
+  problems.splice(0, problems.length, ...problems.filter((x) => !/500|photo upload failed/.test(x)))
   await p.context().close()
 })
 test('Demo only: nobody can publish anything', async () => {

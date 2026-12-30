@@ -50,6 +50,12 @@ window.PINWALL_CONFIG = {
   // Offer to load pictures when a note links to one. false: links only.
   loadImages: true,
 
+  // Lets people add a photo to a note. Address of a Blossom server that accepts
+  // uploads, and its terms of use, for example 'https://blossom.nostr.build' and
+  // 'https://nostr.build/tos/'. Needs loadImages. Empty: no uploads.
+  photoServer: '',
+  photoTerms: '',
+
   // Do not show notes older than this many days. 0: no limit.
   maxAgeDays: 0,
 

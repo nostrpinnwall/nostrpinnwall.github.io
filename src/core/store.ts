@@ -118,6 +118,7 @@ export function forgetPerson(): void {
   const { lang, lights, relays, showFiat } = settings()
   updateSettings({ ...DEFAULTS, lang, lights, relays, showFiat })
   drop('inbox')
+  drop('photos')
 }
 
 export function onSettings(fn: Listener): () => void {

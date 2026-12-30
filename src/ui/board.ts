@@ -5,7 +5,7 @@ import { t } from '../core/i18n'
 import { exportSecret, isFreshKey, signer } from '../core/identity'
 import { net } from '../core/net'
 import { CATEGORIES, type Category } from '../core/pins'
-import { onProfile, profile } from '../core/profiles'
+import { addressOf, onProfile } from '../core/profiles'
 import { isKept, onSettings, rememberBoard, settings, updateSettings } from '../core/store'
 import type { Page } from './app'
 import { iconButton } from './bits'
@@ -157,7 +157,7 @@ function wall(
   function offerPurse(): void {
     const me = signer()?.pubkey
     const mine = !!me && isFreshKey() && feed.visible().some((p) => p.pubkey === me)
-    purse.hidden = !mine || !nudge.hidden || !!profile(me)?.lud16 || settings().nudgeAfter > Date.now()
+    purse.hidden = !mine || !nudge.hidden || !!addressOf(me) || settings().nudgeAfter > Date.now()
   }
 
   function offerBackup(): void {

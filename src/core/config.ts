@@ -19,6 +19,9 @@ export interface Config {
   hideContacts: boolean
   /** Offer to load pictures from links. */
   loadImages: boolean
+  /** Blossom server for photos, without a slash at the end. Empty = no uploads. */
+  photoServer: string
+  photoTerms: string
   /** How the board looks unless a page that embeds it says otherwise. */
   theme: (typeof THEMES)[number]
   operator: string
@@ -131,6 +134,8 @@ export function readConfig(raw: Record<string, unknown> = {}): Config {
     maxAgeDays: Math.min(3650, Math.max(0, Math.floor(Number(raw.maxAgeDays) || 0))),
     hideContacts: raw.hideContacts !== false,
     loadImages: raw.loadImages !== false,
+    photoServer: safeHttpUrl(raw.photoServer).replace(/\/+$/, ''),
+    photoTerms: safeHttpUrl(raw.photoTerms),
     theme: THEMES.find((x) => x === raw.theme) ?? 'bright',
     operator: typeof raw.operator === 'string' ? raw.operator.trim().slice(0, 200) : '',
     contact: typeof raw.contact === 'string' ? raw.contact.trim().slice(0, 200) : '',

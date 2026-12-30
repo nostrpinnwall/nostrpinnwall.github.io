@@ -1,5 +1,6 @@
 import { config } from '../core/config'
 import { t } from '../core/i18n'
+import { photoHost } from '../core/photos'
 import type { Page } from './app'
 import { backLink } from './bits'
 import { h } from './dom'
@@ -21,6 +22,7 @@ function rules(): HTMLElement {
     config.autoHidePercent ? t('rulesReports', { percent: config.autoHidePercent }) : null,
     config.moderators.length ? t('rulesModerators') : null,
     config.hideContacts ? t('rulesContacts') : null,
+    config.photoServer ? t('rulesPhotos', { host: photoHost() }) : null,
     config.maxAgeDays ? t('rulesAge', { days: config.maxAgeDays }) : null,
     config.contact ? t('rulesComplaints', { contact: config.contact }) : null,
   ]

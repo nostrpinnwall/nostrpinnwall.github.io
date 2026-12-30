@@ -58,6 +58,7 @@ A copy is a demo until you decide otherwise.
    | `moderators` | Public keys whose reports hide a note for everybody |
    | `members` | Optional: only these people are shown. The strongest protection against spam |
    | `autoHidePercent` | Reports hide a note without a moderator, see [Moderation](#moderation) |
+   | `photoServer`, `photoTerms` | Lets people add photos, stored at a [Blossom](https://github.com/hzrd149/blossom) server of your choice |
    | `hideContacts`, `loadImages`, `maxAgeDays`, `minPow` | Further limits, explained in the file |
    | `supportAddress`, `supportNpub` | Optional donations: a page with a QR code, and a share of every zap |
 
@@ -129,6 +130,7 @@ flowchart LR
 | Keys | In the browser or through NIP-07 |
 | Where to find people | NIP-65 and kind 10050, announced once for keys made here |
 | Private messages | NIP-17, NIP-44, NIP-59 |
+| Photos | Blossom (BUD-02, BUD-11), NIP-92 |
 | Moderation and floods | NIP-56, NIP-32, NIP-36, NIP-13 |
 
 Writing `#pinwall_erbach_he` in any other Nostr app puts the note on the board of Erbach in Hesse.
@@ -152,7 +154,7 @@ TypeScript without a framework. The runtime dependencies are `nostr-tools`, `qrc
 | Command | What it does |
 | --- | --- |
 | `npm test` | Types and unit tests |
-| `npm run test:e2e` | 39 end-to-end tests with a local relay and simulated wallets |
+| `npm run test:e2e` | 40 end-to-end tests with a local relay and simulated wallets |
 | `npm run test:edge` | Offline use, lost relays, full storage, old browsers, slow networks |
 | `npm run test:attacks` | 47 attacks by a hostile relay, wallet server and website |
 | `npm run lint` | Formatting and linter |

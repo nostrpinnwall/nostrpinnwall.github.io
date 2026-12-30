@@ -26,6 +26,11 @@ const MAX_PAGES = 10
 
 export const mayWrite = (pubkey: string | undefined): boolean =>
   !config.members.length || (!!pubkey && config.members.includes(pubkey))
+
+/** What may appear on this copy at all, before reports are counted. */
+export const isWelcome = (e: Event): boolean =>
+  isPlausible(e) && !isExpired(e) && !isSensitive(e) && !isTooOld(e) && mayWrite(e.pubkey) && workOf(e) >= config.minPow
+
 const members = () => (config.members.length ? { authors: config.members } : {})
 
 /** Live state of a board: notes, answers, zaps and removals. */
@@ -128,8 +133,7 @@ export class Feed {
   addPin(e: Event): void {
     if (this.pins.has(e.id)) return
     const pin = parsePin(e)
-    if (!pin || !this.o.accept(pin) || !isOpenBoard(pin.board) || !mayWrite(e.pubkey) || workOf(e) < config.minPow)
-      return
+    if (!pin || !this.o.accept(pin) || !isOpenBoard(pin.board) || !isWelcome(e)) return
     // The limit per person comes first, then the one for the board.
     const own = [...this.pins.values()].filter((p) => p.pubkey === pin.pubkey)
     if (own.length >= MAX_PER_PERSON && !this.makeRoom(pin, own)) return
@@ -201,8 +205,7 @@ export class Feed {
 
   addAround(e: Event): void {
     if (e.kind === 1) {
-      if (isExpired(e) || !isPlausible(e) || isSensitive(e) || isTooOld(e)) return
-      if (!mayWrite(e.pubkey) || workOf(e) < config.minPow) return
+      if (!isWelcome(e)) return
       const root = rootOf(e)
       if (!root || !this.pins.has(root)) return
       const thread = this.replies.get(root) ?? new Map<string, Event>()

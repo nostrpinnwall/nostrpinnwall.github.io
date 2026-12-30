@@ -20,6 +20,7 @@ Only the latest version gets fixes. Whoever runs a copy has to update it.
 | Addresses in profiles point into the home network | Local names and IP addresses are refused |
 | False reports from fresh keys clear a board | Strangers count half and can hide a quarter of a board at most |
 | Somebody publishes a neighbour's phone number | Contact data is refused and masked |
+| A photo reveals where it was taken | Photos are drawn again in the browser before the upload, which removes all metadata |
 | Floods | Limits per person and per board, optional member list, optional proof of work |
 
 `npm run test:attacks` tries all of this against a local copy.

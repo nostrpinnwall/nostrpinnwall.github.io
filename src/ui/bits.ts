@@ -13,8 +13,12 @@ export const avatar = (pubkey: string): HTMLElement =>
 const LINK = /(https?:\/\/[^\s<>"']+|nostr:n(?:pub|profile|event|ote|addr)1[02-9ac-hj-np-z]+)/g
 const IMAGE = /\.(?:jpe?g|png|webp|gif|avif)(?:\?.*)?$/i
 
+/** Some photo servers put the key of the uploader in front of their name. */
+const shortHost = (hostname: string): string => hostname.replace(/^npub1[a-z0-9]{58}\./, '')
+
 /** Images the reader has asked for. They stay visible when a note is drawn again. */
 const opened = new Set<string>()
+export const rememberOpened = (url: string): void => void opened.add(url)
 
 const photo = (url: string): HTMLElement =>
   h('img', { src: url, alt: '', class: 'photo', referrerpolicy: 'no-referrer', loading: 'lazy' })
@@ -36,7 +40,10 @@ export function richText(text: string, images = false): (Node | string)[] {
       continue
     }
     const { hostname, pathname } = new URL(url)
-    if (images && config.loadImages && !config.demoOnly && url.startsWith('https:') && IMAGE.test(url)) {
+    const picture = config.loadImages && !config.demoOnly && url.startsWith('https:') && IMAGE.test(url)
+    if (picture && !images) {
+      out.push(h('span', { class: 'photo-tag' }, icon('camera'), t('photo')))
+    } else if (picture) {
       const holder = h(
         'button',
         {
@@ -47,12 +54,14 @@ export function richText(text: string, images = false): (Node | string)[] {
             holder.replaceWith(photo(url))
           },
         },
-        t('showImage', { host: hostname }),
+        t('showImage', { host: shortHost(hostname) }),
       )
       out.push(opened.has(url) ? photo(url) : holder)
     } else {
       const path = pathname.length > 1 ? (pathname.length > 18 ? `${pathname.slice(0, 16)}…` : pathname) : ''
-      out.push(h('a', { href: url, target: '_blank', rel: 'noopener noreferrer nofollow ugc' }, hostname + path))
+      out.push(
+        h('a', { href: url, target: '_blank', rel: 'noopener noreferrer nofollow ugc' }, shortHost(hostname) + path),
+      )
     }
     if (trail) out.push(trail)
   }

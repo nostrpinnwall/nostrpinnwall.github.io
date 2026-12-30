@@ -1,6 +1,7 @@
 import { config } from '../core/config'
 import { t } from '../core/i18n'
 import { net } from '../core/net'
+import { photoHost } from '../core/photos'
 import type { Page } from './app'
 import { backLink } from './bits'
 import { h } from './dom'
@@ -20,6 +21,7 @@ export function privacyPage(): Page {
     config.priceUrl ? t('privacyPrice', { host: hostOf(config.priceUrl) }) : null,
     t('privacyWallets'),
     t('privacyImages'),
+    config.photoServer ? t('privacyPhotos', { host: photoHost() }) : null,
   ].filter((x) => x !== null)
   return {
     title: t('privacy'),

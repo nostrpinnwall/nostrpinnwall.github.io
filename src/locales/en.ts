@@ -127,6 +127,14 @@ export const en: Record<TextKey, string> = {
   publicHint: 'Notes are public. Phone numbers and addresses belong in a private message.',
   contactInText:
     'Phone numbers, email addresses and account numbers belong in a private message. Please take them out of the note.',
+  photo: 'Photo',
+  photoRemove: 'Remove photo',
+  photoHint:
+    'The photo becomes public and is stored at {host}. Only use your own photos, preferably without faces or number plates. Pinwall removes the location.',
+  photoTerms: 'The rules of {host} apply, including the minimum age.',
+  photoUnreadable: 'Your browser cannot read this picture. Try another one, preferably a JPG.',
+  photoBlocked: 'Your browser blocks websites from processing pictures, so Pinwall cannot prepare photos here.',
+  photoFailed: 'The photo could not be uploaded. Your note is still here: try again or remove the photo.',
 
   // A note and its answers
   zapsWaiting:
@@ -203,9 +211,11 @@ export const en: Record<TextKey, string> = {
   amountMissing: 'Enter an amount of at least 1 sat.',
   jackpot: 'Jackpot',
   zappedYou: '{name} zapped you {n} sats',
-  wish: 'Would you like to support Pinwall? Then a part of the zaps you give or receive will go to the person behind it, as a donation. You get nothing in return, and everything works without it.',
+  wish: 'Would you like to support Pinwall? Then a part of the zaps {zaps} will go to the person behind it, as a donation. You get nothing in return, and everything works without it.',
   wishYes: 'Thank you! You can change this in the settings at any time.',
   wishNo: 'All right. Pinwall will not ask again.',
+  zapsGiven: 'you give',
+  zapsBoth: 'you give or receive',
   zapIntro: 'A zap is a small thank-you over Lightning and goes straight to {name}. You pay with a wallet app.',
   zapNoWallet: 'No wallet yet? Here is how',
   scanTouch: 'Tap “Open in wallet”. You see the amount there once more and confirm.',
@@ -280,7 +290,7 @@ export const en: Record<TextKey, string> = {
   donateTouch: 'Tap “Open in wallet”. You choose the amount there.',
   donateCopy: 'Copy code',
   supportText:
-    'Pinwall is a hobby project and costs nothing. If you like, a part of the zaps you give or receive goes to the person who develops it, as a donation. You get nothing in return and no tax receipt. Everything works the same without it.',
+    'Pinwall is a hobby project and costs nothing. If you like, a part of the zaps {zaps} goes to the person who develops it, as a donation. You get nothing in return and no tax receipt. Everything works the same without it.',
   supportNo: 'No, thanks',
   supportMissing: 'This copy of Pinwall has no donation address.',
   displayTitle: 'Display and connection',
@@ -518,6 +528,8 @@ export const en: Record<TextKey, string> = {
   privacyWallets:
     'Wallet providers when you zap and when your browser checks whether a zap is real. If you have connected your wallet to Pinwall, your browser also asks for your balance through its server on every visit.',
   privacyImages: 'Image servers, but only if you press “Load image”.',
+  privacyPhotos:
+    '{host}, when you upload a photo. The service stores it publicly together with your public key. Before that, Pinwall shrinks the photo in your browser and removes location, time and device. When you take the note down, Pinwall asks the service to delete the photo, and also on your next visit after the note has expired.',
   privacyAbroad: 'Some of these services are outside the EU, for example in the USA.',
   privacyPublicTitle: 'What you publish',
   privacyPublic:
@@ -539,6 +551,8 @@ export const en: Record<TextKey, string> = {
   rulesModerators: 'Moderators can hide notes at once and bring back notes that were reported without good reason.',
   rulesContacts:
     'Pinwall does not accept phone numbers, email addresses or account numbers in notes, and masks them in notes from other apps.',
+  rulesPhotos:
+    'Only upload photos that you took yourself or are allowed to use, and do not show anybody without their permission. Photos are stored at {host}, not on this site. Taking a note down asks that service to delete them too.',
   rulesAge: 'This page no longer shows notes older than {days} days.',
   rulesComplaints:
     'If you are affected, you see the reason on your note. Complaints about notes and about hidden notes go to {contact}. A person decides on them.',

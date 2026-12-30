@@ -1,4 +1,4 @@
-"""The story from flow.js in WebKit, the engine behind Safari.
+"""Runs flow.js in WebKit, the engine behind Safari.
 
 Needs WebKitGTK with Python bindings (on Debian and Ubuntu: gir1.2-webkit2-4.1).
 

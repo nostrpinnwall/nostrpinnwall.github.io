@@ -127,6 +127,16 @@ export const de = {
   publicHint: 'Zettel sind öffentlich. Telefonnummer und Adresse gehören in eine private Nachricht.',
   contactInText:
     'Telefonnummern, E-Mail-Adressen und Kontonummern gehören in eine private Nachricht. Nimm sie bitte aus dem Zettel.',
+  photo: 'Foto',
+  photoRemove: 'Foto entfernen',
+  photoHint:
+    'Das Foto wird öffentlich und liegt bei {host}. Nimm nur eigene Fotos, am besten ohne Gesichter und Kennzeichen. Den Aufnahmeort entfernt Pinwall.',
+  photoTerms: 'Es gelten die Regeln von {host}, auch zum Mindestalter.',
+  photoUnreadable: 'Dieses Bild kann dein Browser nicht lesen. Probier ein anderes, am besten als JPG.',
+  photoBlocked:
+    'Dein Browser schützt sich vor Bildverarbeitung auf Webseiten. Deshalb kann Pinwall hier keine Fotos vorbereiten.',
+  photoFailed:
+    'Das Foto ließ sich nicht hochladen. Dein Zettel steht noch da: Versuch es noch einmal oder entferne das Foto.',
 
   // A note and its answers
   zapsWaiting: '{n} Zaps sind noch nicht geprüft. Beim Prüfen sieht der Wallet-Server dieser Person deine IP-Adresse.',
@@ -204,9 +214,11 @@ export const de = {
   amountMissing: 'Gib einen Betrag ab 1 Sat ein.',
   jackpot: 'Jackpot',
   zappedYou: '{name} hat dir {n} Sats gezappt',
-  wish: 'Magst du Pinwall freiwillig unterstützen? Dann geht künftig ein Teil der Zaps, die du gibst oder bekommst, als Spende an die Person dahinter. Du bekommst dafür nichts zurück, und alles funktioniert auch ohne.',
+  wish: 'Magst du Pinwall freiwillig unterstützen? Dann geht künftig ein Teil der Zaps, {zaps}, als Spende an die Person dahinter. Du bekommst dafür nichts zurück, und alles funktioniert auch ohne.',
   wishYes: 'Danke! Ändern kannst du das jederzeit in den Einstellungen.',
   wishNo: 'Alles klar. Pinwall fragt nicht noch einmal.',
+  zapsGiven: 'die du gibst',
+  zapsBoth: 'die du gibst oder bekommst',
   zapIntro: 'Ein Zap ist ein kleines Danke über Lightning und geht direkt an {name}. Du bezahlst mit einer Wallet-App.',
   zapNoWallet: 'Noch kein Wallet? So geht’s',
   scanTouch: 'Tippe auf „Im Wallet öffnen“. Dort siehst du den Betrag noch einmal und bestätigst.',
@@ -284,7 +296,7 @@ export const de = {
   donateTouch: 'Tippe auf „Im Wallet öffnen“. Den Betrag wählst du dort selbst.',
   donateCopy: 'Code kopieren',
   supportText:
-    'Pinwall ist ein Hobbyprojekt und kostet nichts. Wenn du magst, geht ein Teil der Zaps, die du gibst oder bekommst, als Spende an die Person, die es entwickelt. Du bekommst dafür nichts zurück, auch keine Spendenquittung. Ohne Spende funktioniert alles genauso.',
+    'Pinwall ist ein Hobbyprojekt und kostet nichts. Wenn du magst, geht ein Teil der Zaps, {zaps}, als Spende an die Person, die es entwickelt. Du bekommst dafür nichts zurück, auch keine Spendenquittung. Ohne Spende funktioniert alles genauso.',
   supportNo: 'Nein, danke',
   supportMissing: 'In dieser Kopie von Pinwall ist keine Spendenadresse eingetragen.',
   displayTitle: 'Anzeige und Verbindung',
@@ -526,6 +538,8 @@ export const de = {
   privacyWallets:
     'Wallet-Anbieter, wenn du zappst und wenn dein Browser prüft, ob ein Zap echt ist. Hast du dein Wallet mit Pinwall verbunden, fragt dein Browser außerdem bei jedem Besuch über dessen Server nach deinem Guthaben.',
   privacyImages: 'Bilder-Server, aber nur, wenn du auf „Bild laden“ tippst.',
+  privacyPhotos:
+    '{host}, wenn du ein Foto hochlädst. Der Dienst speichert es öffentlich zusammen mit deinem öffentlichen Schlüssel. Vorher verkleinert Pinwall das Foto in deinem Browser und entfernt Aufnahmeort, Zeit und Gerät. Hängst du den Zettel ab, bittet Pinwall den Dienst um Löschung, ebenso bei deinem nächsten Besuch, nachdem der Zettel abgelaufen ist.',
   privacyAbroad: 'Einige dieser Dienste sitzen außerhalb der EU, etwa in den USA.',
   privacyPublicTitle: 'Was du veröffentlichst',
   privacyPublic:
@@ -547,6 +561,8 @@ export const de = {
   rulesModerators: 'Die Moderation kann Zettel sofort ausblenden und zu Unrecht gemeldete wieder zeigen.',
   rulesContacts:
     'Telefonnummern, E-Mail-Adressen und Kontonummern nimmt Pinwall in Zetteln nicht an und macht sie in Zetteln aus anderen Apps unkenntlich.',
+  rulesPhotos:
+    'Lade nur Fotos hoch, die du selbst gemacht hast oder verwenden darfst, und zeige niemanden ohne dessen Erlaubnis. Fotos liegen bei {host}, nicht auf dieser Seite. „Abhängen“ bittet auch dort um Löschung.',
   rulesAge: 'Zettel, die älter als {days} Tage sind, zeigt diese Seite nicht mehr.',
   rulesComplaints:
     'Wer betroffen ist, sieht den Grund an seinem Zettel. Beschwerden über Zettel und über ausgeblendete Zettel gehen an {contact}. Darüber entscheidet ein Mensch.',

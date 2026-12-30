@@ -1,7 +1,7 @@
 import { config } from '../../core/config'
 import { t } from '../../core/i18n'
 import { updateSettings } from '../../core/store'
-import { supportPercent } from '../../core/zaps'
+import { donatesReceived, supportPercent } from '../../core/zaps'
 import { ctx } from '../context'
 import { fill, h } from '../dom'
 import type { Card } from './card'
@@ -20,7 +20,7 @@ export function donationCard(title = t('supportTitle')): Card {
       const percent = supportPercent()
       const choices = [0, ...new Set([...config.supportChoices, percent].filter((n) => n > 0))].sort((a, b) => a - b)
       el.append(
-        h('p', null, t('supportText')),
+        h('p', null, t('supportText', { zaps: t(donatesReceived() ? 'zapsBoth' : 'zapsGiven') })),
         h(
           'div',
           { class: 'chips', role: 'group', 'aria-label': t('supportTitle') },
