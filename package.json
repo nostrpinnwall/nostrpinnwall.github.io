@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow": "6.0.0",
     "@fontsource/doto": "5.3.1",
     "@fontsource/luckiest-guy": "5.3.1",
     "@noble/curves": "2.0.1",
